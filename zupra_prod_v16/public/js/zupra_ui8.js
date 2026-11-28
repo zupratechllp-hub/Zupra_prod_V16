@@ -796,3 +796,5 @@
 		});
 	}
 })();
+
+/* zu-packing-nav */(function(){var L="Packing",R="packing";function f(){var h=document.querySelector("#desk-dock .dock-items");if(!h)return;var m=h.querySelector("[data-zu-packing]");if(!m){var p=h.querySelector(".dock-item:not(.zu-more)");if(!p)return;m=p.cloneNode(true);m.setAttribute("data-zu-packing","1");m.setAttribute("aria-label",L);m.removeAttribute("title");m.classList.remove("active","zu-more");var l=m.querySelector(".dock-item-label");if(l)l.textContent=L;m.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();frappe.set_route(R)});var a=h.querySelector('.dock-item[aria-label="Projects"]');if(a&&a.parentNode===h)a.insertAdjacentElement("afterend",m);else h.appendChild(m)}try{var o=frappe.get_route()[0]===R;if(o)h.querySelectorAll(".dock-item.active").forEach(function(n){if(n!==m)n.classList.remove("active")});m.classList.toggle("active",o)}catch(e){}}setInterval(f,500)})();

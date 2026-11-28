@@ -336,7 +336,7 @@ app_include_js = list(app_include_js) + ["/assets/zupra_prod_v16/js/zupra_ui7.js
 
 # Zupra UI restyle - Round 10 (top navigation)
 app_include_css = list(app_include_css) + ["/assets/zupra_prod_v16/css/zupra_ui8.css?v=9"]
-app_include_js = list(app_include_js) + ["/assets/zupra_prod_v16/js/zupra_ui8.js?v=20261117.3"]
+app_include_js = list(app_include_js) + ["/assets/zupra_prod_v16/js/zupra_ui8.js?v=1795850749.3"]
 
 # Zupra UI restyle - Round 11 (sidebar icons, top bar polish)
 app_include_css = list(app_include_css) + ["/assets/zupra_prod_v16/css/zupra_ui9.css?v=1793948586"]
