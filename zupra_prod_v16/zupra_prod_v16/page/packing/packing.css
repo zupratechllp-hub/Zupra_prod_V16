@@ -66,3 +66,11 @@
 #page-packing .pk .pk-h1 { font-size: 28px !important; font-weight: 700 !important; color: var(--heading-color, var(--text-color)) !important; }
 #page-packing .pk .pk-title { font-size: 15px !important; font-weight: 700 !important; color: var(--heading-color, var(--text-color)) !important; }
 #page-packing .pk .pk-btn-primary { color: #fff !important; background: #1a6fd4 !important; border-color: #1a6fd4 !important; }
+#page-packing .pk-sub { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
+#page-packing .pk-empty { text-align: center; color: var(--text-muted); padding: 24px 0 !important; }
+#page-packing .pk-table .short { color: #dc2626; font-weight: 500; }
+#page-packing .pk-ic-warn { color: #dc2626; }
+#page-packing .pk .frappe-control { margin-bottom: 0; }
+#page-packing .pk .frappe-control .control-label { font-size: 12px; font-weight: 400; color: var(--text-muted); margin-bottom: 4px; }
+#page-packing .pk .frappe-control .form-control { height: 38px; font-size: 13px; font-weight: 500; color: var(--text-color); background: transparent !important; border: 1px solid var(--border-color) !important; border-radius: 9px; box-shadow: none; }
+#page-packing .pk .frappe-control .form-control:focus { border-color: #1a6fd4 !important; }
