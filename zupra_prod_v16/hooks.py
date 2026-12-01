@@ -352,3 +352,6 @@ app_include_css = list(app_include_css) + ["/assets/zupra_prod_v16/css/zupra_typ
 app_include_css = list(app_include_css) + ["/assets/zupra_prod_v16/css/zupra_ui10.css?v=2"]
 
 app_include_css = list(app_include_css) + ["/assets/zupra_prod_v16/css/zupra_ui11.css?v=20261120.6"]
+
+# ZU navbar fix
+app_include_js = (lambda v: ([v] if isinstance(v, str) else list(v)))(globals().get("app_include_js", [])) + ["/assets/zupra_prod_v16/js/zu_navbar_fix.js?v=2"]
