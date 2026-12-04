@@ -247,3 +247,134 @@ frappe.pages["packing"].on_page_load = function (wrapper) {
     frappe.show_alert({ message: __("Printing 400 labels"), indicator: "green" });
   });
 };
+
+/* zu-packing-run: Save draft and Complete run create and process a Work Order */
+(function () {
+  var M = "zupra_prod_v16.zupra_prod_v16.page.packing.packing.";
+  var prev = frappe.pages["packing"].on_page_load;
+  frappe.pages["packing"].on_page_load = function (wrapper) {
+    prev(wrapper);
+    var $pk = $(wrapper).find(".pk").first();
+    if (!$pk.length) return;
+    var $m = $pk.parent();
+    var state = { wo: "" };
+    var company = frappe.defaults.get_user_default("Company");
+
+    $pk.find("[data-pk='qty']").closest(".pk-row").next(".pk-row").after(
+      '<div class="pk-row c3"><div data-pk="wh-src"></div><div data-pk="wh-wip"></div><div data-pk="wh-fg"></div></div>'
+    );
+
+    function wh(slot, name, label) {
+      return frappe.ui.form.make_control({
+        parent: $m.find("[data-pk='" + slot + "']"),
+        df: {
+          fieldtype: "Link",
+          fieldname: name,
+          options: "Warehouse",
+          label: __(label),
+          get_query: function () {
+            var f = { is_group: 0 };
+            if (company) f.company = company;
+            return { filters: f };
+          },
+        },
+        render_input: true,
+      });
+    }
+    var src = wh("wh-src", "source_warehouse", "Source warehouse");
+    var wip = wh("wh-wip", "wip_warehouse", "Work-in-progress warehouse");
+    var fg = wh("wh-fg", "fg_warehouse", "Target warehouse");
+
+    frappe.call({
+      method: M + "get_defaults",
+      callback: function (r) {
+        var d = r.message || {};
+        if (d.wip_warehouse) wip.set_value(d.wip_warehouse);
+        if (d.fg_warehouse) fg.set_value(d.fg_warehouse);
+      },
+    });
+
+    function payload() {
+      return {
+        bom_no: $m.find("input[data-fieldname='bom_no']").val() || "",
+        qty: $m.find("[data-pk='qty']").val() || 0,
+        source_warehouse: src.get_value() || "",
+        wip_warehouse: wip.get_value() || "",
+        fg_warehouse: fg.get_value() || "",
+        work_order: state.wo,
+      };
+    }
+    function showResult(wo) {
+      frappe.call({
+        method: M + "get_run_result",
+        args: { work_order: wo },
+        callback: function (r) {
+          var d = r.message;
+          if (!d) return;
+          var esc = frappe.utils.escape_html;
+          var mats = (d.materials || []).map(function (i) {
+            return "<tr><td>" + esc(i.item_name || i.item_code) + "</td><td style='text-align:right'>" + i.qty + " " + esc(i.uom || "") + "</td></tr>";
+          }).join("");
+          var st = "display:flex;justify-content:space-between;gap:12px;margin-top:14px";
+          $m.find(".pk-yield").closest(".pk-card").html(
+            '<div class="pk-head"><div class="pk-title">Run result</div><span class="pk-note">' + esc(d.status) + "</span></div>" +
+            '<div class="pk-yield"><b>' + d.yield_pct + '%</b><span>yield on this run</span></div>' +
+            '<div style="' + st + '">' +
+              "<div><b>" + d.planned_qty + "</b><br><span>Planned</span></div>" +
+              "<div><b>" + d.produced_qty + "</b><br><span>Produced</span></div>" +
+              "<div><b>" + d.loss_qty + "</b><br><span>Loss</span></div>" +
+            "</div>" +
+            "<table style='width:100%;margin-top:14px'><tbody>" + mats + "</tbody></table>" +
+            "<div style='margin-top:14px'>Work Order: " + link("Work Order", d.work_order) + "<br>Material transfer: " + link("Stock Entry", d.transfer) + "<br>Manufacture: " + link("Stock Entry", d.manufacture) + "</div>"
+          );
+        },
+      });
+    }
+    function link(dt, name) {
+      return name ? frappe.utils.get_form_link(dt, name, true) : "-";
+    }
+
+    $m.off("click", "[data-pk='save']").on("click", "[data-pk='save']", function () {
+      frappe.call({
+        method: M + "save_draft",
+        args: payload(),
+        freeze: true,
+        freeze_message: __("Saving draft"),
+        callback: function (r) {
+          if (!r.message) return;
+          state.wo = r.message.work_order;
+          frappe.show_alert({ message: __("Draft saved as {0}", [state.wo]), indicator: "green" });
+        },
+      });
+    });
+
+    $m.off("click", "[data-pk='complete']").on("click", "[data-pk='complete']", function () {
+      var p = payload();
+      frappe.confirm(__("Complete this run? This submits a Work Order and creates its stock entries."), function () {
+        frappe.call({
+          method: M + "complete_run",
+          args: p,
+          freeze: true,
+          freeze_message: __("Completing run"),
+          callback: function (r) {
+            var d = r.message;
+            if (!d) return;
+            state.wo = d.work_order;
+            if (d.completed) showResult(d.work_order);
+            $m.find(".pk-badge").text(d.status).toggleClass("done", !!d.completed);
+            if (d.completed) $m.find("[data-pk='complete']").prop("disabled", true);
+            frappe.msgprint({
+              title: d.completed ? __("Run completed") : __("Work Order created"),
+              indicator: d.completed ? "green" : "orange",
+              message:
+                "<div>Work Order: " + link("Work Order", d.work_order) + "</div>" +
+                "<div>Material transfer: " + link("Stock Entry", d.transfer) + "</div>" +
+                "<div>Manufacture: " + link("Stock Entry", d.manufacture) + "</div>" +
+                (d.note ? "<div>" + frappe.utils.escape_html(d.note) + "</div>" : ""),
+            });
+          },
+        });
+      });
+    });
+  };
+})();
