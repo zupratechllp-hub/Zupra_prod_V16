@@ -194,28 +194,30 @@ frappe.pages["packing"].on_page_load = function (wrapper) {
     const qty = parseFloat($qty.val()) || 0;
     const base = parseFloat(bom.quantity) || 1;
     const scale = qty / base;
+    const selWh = $m.find("input[data-fieldname='source_warehouse']").val() || "";
     const items = bom.items || [];
     if (!items.length) return empty("This BOM has no items.");
 
     $body.html(
       items.map(function (i) {
         const req = (i.qty || 0) * scale;
+        const whName = i.source_warehouse || selWh;
         let stockCell = "—";
         let cls = "";
         if (state.stock) {
           const e = state.stock[i.item_code] || { total: 0, wh: {} };
-          const avail = i.source_warehouse ? e.wh[i.source_warehouse] || 0 : e.total;
+          const avail = whName ? e.wh[whName] || 0 : e.total;
           if (avail + 1e-9 >= req) {
             stockCell = CHK + "OK";
             cls = "stock";
           } else {
-            stockCell = WARN + "Short by " + num(req - avail);
+            stockCell = WARN + "Short by " + num(req - avail) + '<div class="pk-sub">' + esc((whName || "All warehouses") + ": " + num(avail) + " available") + "</div>";
             cls = "stock short";
           }
         }
         return (
           "<tr><td>" + esc(i.item_name || i.item_code) + '<div class="pk-sub">' + esc(i.item_code) + "</div></td>" +
-          "<td>" + esc(i.source_warehouse || "—") + "</td>" +
+          "<td>" + esc(whName || "—") + "</td>" +
           '<td class="num">' + num(req) + " " + esc(i.uom || "") + "</td>" +
           '<td class="' + cls + '">' + stockCell + "</td></tr>"
         );
@@ -233,6 +235,7 @@ frappe.pages["packing"].on_page_load = function (wrapper) {
   }
 
   $qty.on("input", render);
+  $m.on("pk-wh-change", render);
 
   $m.on("click", ".pk-seg button", function () {
     $(this).addClass("on").siblings().removeClass("on");
@@ -272,6 +275,7 @@ frappe.pages["packing"].on_page_load = function (wrapper) {
           fieldname: name,
           options: "Warehouse",
           label: __(label),
+          change: function () { $m.trigger("pk-wh-change"); },
           get_query: function () {
             var f = { is_group: 0 };
             if (company) f.company = company;
