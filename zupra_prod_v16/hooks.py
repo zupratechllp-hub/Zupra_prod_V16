@@ -355,3 +355,8 @@ app_include_css = list(app_include_css) + ["/assets/zupra_prod_v16/css/zupra_ui1
 
 # ZU navbar fix
 app_include_js = (lambda v: ([v] if isinstance(v, str) else list(v)))(globals().get("app_include_js", [])) + ["/assets/zupra_prod_v16/js/zu_navbar_fix.js?v=2"]
+
+# BOM level column
+doctype_js = {"BOM": "public/js/bom_level.js"}
+after_migrate = ["zupra_prod_v16.bom_level.create_level_field"]
+after_migrate.append("zupra_prod_v16.bom_plant.create_plant_field")
